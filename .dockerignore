@@ -1,0 +1,16 @@
+# Ignore everything by default
+*
+
+# Custom PrestaShop assets required by Dockerfile
+!shop/modules/domitekcookies
+!shop/modules/omnibus
+!shop/override/classes/Search.php
+!shop/themes/topmarket-child
+!deploy/search-index.php
+
+# Exclude generated metadata/caches inside allowed directories
+**/__pycache__/
+**/*.py[cod]
+**/config_*.xml
+**/.DS_Store
+**/Thumbs.db
