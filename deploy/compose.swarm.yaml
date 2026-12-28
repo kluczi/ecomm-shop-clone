@@ -1,0 +1,176 @@
+# Docker Swarm stack composition for cluster deployment (BE_203185)
+#
+# Required external Docker secrets:
+#   BE_203185_db_password
+#   BE_203185_admin_password
+#   BE_203185_webservice_key
+
+services:
+  nginx:
+    image: ghcr.io/kluczi/ecomm-shop-clone-nginx:${NGINX_TAG:-v1.0.0}
+    ports:
+      - target: 443
+        published: 20318
+        protocol: tcp
+        mode: ingress
+    environment:
+      PS_SSL_DOMAIN: ${PS_SSL_DOMAIN:-localhost}
+      SSL_PORT: "20318"
+      PRESTASHOP_UPSTREAM: prestashop:80
+    networks:
+      - shop_net
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- --no-check-certificate https://127.0.0.1/nginx-health >/dev/null || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 32M
+
+  prestashop:
+    image: ghcr.io/kluczi/ecomm-shop-clone-prestashop:${PRESTASHOP_TAG:-v1.0.0}
+    environment:
+      DB_SERVER: admin-mysql_db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-BE_203185}
+      DB_USER: ${DB_USER:-BE_203185}
+      DB_PASSWD_FILE: /run/secrets/db_password
+      PS_DOMAIN: ${PS_DOMAIN:-localhost:20318}
+      PS_SSL_DOMAIN: ${PS_SSL_DOMAIN:-localhost}
+      PS_ENABLE_SSL: "1"
+      PS_DEV_MODE: "0"
+      PS_INSTALL_AUTO: "0"
+      PS_LANGUAGE: pl
+      PS_COUNTRY: PL
+      PS_FOLDER_ADMIN: ${PS_FOLDER_ADMIN:-panel-be203185}
+      ADMIN_MAIL: ${ADMIN_MAIL:-admin@domitek.local}
+      ADMIN_PASSWD_FILE: /run/secrets/admin_password
+      PRESTASHOP_WEBSERVICE_KEY_FILE: /run/secrets/webservice_key
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    secrets:
+      - source: BE_203185_db_password
+        target: db_password
+      - source: BE_203185_admin_password
+        target: admin_password
+      - source: BE_203185_webservice_key
+        target: webservice_key
+    volumes:
+      - type: bind
+        source: /opt/storage/actina15-20/block-storage/students/projects/students-swarm-services/BE_203185/data/img
+        target: /var/www/html/img
+      - type: bind
+        source: /opt/storage/actina15-20/block-storage/students/projects/students-swarm-services/BE_203185/data/upload
+        target: /var/www/html/upload
+      - type: bind
+        source: /opt/storage/actina15-20/block-storage/students/projects/students-swarm-services/BE_203185/data/download
+        target: /var/www/html/download
+    networks:
+      - shop_net
+      - admin-mysql_default
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+
+  mailpit:
+    image: ghcr.io/kluczi/ecomm-shop-clone-mailpit:v1.33.0
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    networks:
+      - shop_net
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: stop-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.05"
+          memory: 32M
+
+networks:
+  shop_net:
+    driver: overlay
+  admin-mysql_default:
+    external: true
+
+secrets:
+  BE_203185_db_password:
+    external: true
+  BE_203185_admin_password:
+    external: true
+  BE_203185_webservice_key:
+    external: true
