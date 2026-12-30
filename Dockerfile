@@ -12,12 +12,15 @@ COPY shop/modules/omnibus ./modules/omnibus
 COPY shop/override/classes/Search.php ./override/classes/Search.php
 COPY shop/themes/topmarket-child ./themes/topmarket-child
 COPY deploy/search-index.php ./tools/search-index.php
+COPY deploy/docker/secrets-entrypoint.sh ./bin/secrets-entrypoint.sh
+COPY deploy/docker/init-shop.sh ./bin/init-shop.sh
 
 # Remove generated metadata/dev leftovers, normalize CRLF line endings and file permissions
 RUN find /staging \( -name 'config_*.xml' -o -name '*.pyc' -o -name '__pycache__' -o -name '.DS_Store' -o -name 'Thumbs.db' \) -exec rm -rf {} + \
-    && find /staging -type f \( -name '*.php' -o -name '*.tpl' -o -name '*.css' -o -name '*.js' -o -name '*.yml' -o -name '*.yaml' -o -name '*.xml' \) -exec sed -i 's/\r$//' {} + \
+    && find /staging -type f \( -name '*.php' -o -name '*.tpl' -o -name '*.css' -o -name '*.js' -o -name '*.yml' -o -name '*.yaml' -o -name '*.xml' -o -name '*.sh' \) -exec sed -i 's/\r$//' {} + \
     && find /staging -type d -exec chmod 755 {} + \
-    && find /staging -type f -exec chmod 644 {} +
+    && find /staging -type f -exec chmod 644 {} + \
+    && chmod 755 /staging/bin/*.sh
 
 # ==============================================================================
 # Stage 2: Assemble PrestaShop 8.2.8 and strip install/dev/duplicate archives
@@ -29,6 +32,8 @@ COPY --from=assets --chown=www-data:www-data /staging/modules/omnibus /var/www/h
 COPY --from=assets --chown=www-data:www-data /staging/override/classes/Search.php /var/www/html/override/classes/Search.php
 COPY --from=assets --chown=www-data:www-data /staging/themes/topmarket-child /var/www/html/themes/topmarket-child
 COPY --from=assets --chown=www-data:www-data /staging/tools/search-index.php /opt/domitek/search-index.php
+COPY --from=assets /staging/bin/secrets-entrypoint.sh /usr/local/bin/secrets-entrypoint.sh
+COPY --from=assets /staging/bin/init-shop.sh /usr/local/bin/init-shop.sh
 
 # Remove duplicate files, install dirs, dev/compiler tools, and configure PHP/OPcache
 RUN rm -rf \
@@ -97,5 +102,5 @@ EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD curl -fsS http://127.0.0.1/ >/dev/null || exit 1
 
-ENTRYPOINT ["docker-php-entrypoint"]
-CMD ["/tmp/docker_run.sh"]
+ENTRYPOINT ["/usr/local/bin/secrets-entrypoint.sh"]
+CMD ["/usr/local/bin/init-shop.sh"]

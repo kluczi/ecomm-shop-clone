@@ -7,6 +7,8 @@
 !shop/override/classes/Search.php
 !shop/themes/topmarket-child
 !deploy/search-index.php
+!deploy/docker/secrets-entrypoint.sh
+!deploy/docker/init-shop.sh
 
 # Exclude generated metadata/caches inside allowed directories
 **/__pycache__/
