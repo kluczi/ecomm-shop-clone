@@ -39,6 +39,8 @@ RUN rm -rf \
         /var/www/html/tests \
         /var/www/html/var/cache/* \
         /var/www/html/var/logs/* \
+    && apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get purge -y --auto-remove autoconf dpkg-dev file g++ gcc libc-dev make pkg-config re2c \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /usr/src/* /usr/share/doc/* /usr/share/man/* /usr/share/info/* \
     && mkdir -p /var/www/html/var/cache /var/www/html/var/logs \
