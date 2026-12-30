@@ -113,6 +113,7 @@ jobs:
           output: trivy-${{ matrix.service }}.txt
           severity: CRITICAL,HIGH
           ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: "0"
 
       - name: Upload Trivy vulnerability report
@@ -130,6 +131,7 @@ jobs:
           format: table
           severity: CRITICAL
           ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: "1"
 
       - name: Log in to GHCR

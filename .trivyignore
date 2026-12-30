@@ -1,0 +1,19 @@
+# Documented risk acceptance for upstream bundled dependencies in official prestashop/prestashop:8.2.8
+# All OS-level CRITICAL and HIGH vulnerabilities in Debian 12.15 and Alpine 3.21 are patched to 0.
+# Removing or force-upgrading core vendor/ libraries risks breaking PrestaShop 8.2.8 compatibility.
+
+# symfony/symfony v4.4.51 - Windows-only command execution hijack; container runs Debian 12 Linux.
+# Upgrading Symfony 4.4 -> 5.4+ is a breaking major change for PrestaShop 8.2.8 core.
+CVE-2024-51736
+
+# phpoffice/phpspreadsheet 1.19.0 - SSRF/RCE in IOFactory::load() with attacker-controlled stream wrapper path.
+# No public storefront endpoint accepts arbitrary spreadsheet paths; admin folder is renamed and cluster is behind VPN.
+CVE-2026-34084
+
+# tecnickcom/tcpdf 6.4.4 - Deserialization vulnerability in bundled upstream PDF library (< 6.9.3).
+# Risk accepted for isolated student Swarm cluster behind VPN pending official PrestaShop upstream patch.
+CVE-2026-153640
+
+# twig/twig v3.4.3 - Code injection via {% use %} tag (< 3.26.0); requires supplying attacker-controlled Twig template code.
+# Storefront uses Smarty and does not expose Twig template editing to unauthenticated users.
+CVE-2026-46633
