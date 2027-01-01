@@ -9,7 +9,7 @@ class DomitekCookies extends Module
     {
         $this->name = 'domitekcookies';
         $this->tab = 'front_office_features';
-        $this->version = '1.0.0';
+        $this->version = '1.1.0';
         $this->author = 'Domitek';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -17,7 +17,7 @@ class DomitekCookies extends Module
         parent::__construct();
 
         $this->displayName = $this->l('Domitek Cookie Banner');
-        $this->description = $this->l('Wyświetla pasek informacyjny o plikach cookies w sklepie Domitek.');
+        $this->description = $this->l('Wyświetla baner zgody na pliki cookies zgodny z Google Consent Mode v2 w sklepie Domitek.');
         $this->ps_versions_compliancy = ['min' => '1.7.0.0', 'max' => _PS_VERSION_];
     }
 
@@ -31,6 +31,11 @@ class DomitekCookies extends Module
     public function uninstall()
     {
         return parent::uninstall();
+    }
+
+    public function hookDisplayHeader($params)
+    {
+        return $this->display(__FILE__, 'views/templates/hook/consent-head.tpl');
     }
 
     public function hookDisplayBeforeBodyClosingTag($params)
