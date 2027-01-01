@@ -7,7 +7,7 @@ ENV PS_SSL_DOMAIN=localhost \
     SSL_PORT=443 \
     PRESTASHOP_UPSTREAM=prestashop:80
 
-RUN apk add --no-cache openssl
+RUN apk upgrade --no-cache && apk add --no-cache openssl
 
 COPY default.conf /etc/nginx/templates/default.conf.template
 COPY entrypoint.sh /entrypoint.sh
