@@ -88,6 +88,13 @@ $randHex = static function (int $bytes): string {
     return bin2hex(random_bytes($bytes));
 };
 
+if (!empty($prev['new_cookie_key'])) {
+    $newCookieKey = $prev['new_cookie_key'];
+} else {
+    require_once '/var/www/html/vendor/autoload.php';
+    $newCookieKey = \Defuse\Crypto\Key::createNewRandomKey()->saveToAsciiSafeString();
+}
+
 $config = [
     'parameters' => [
         'database_host' => getenv('DB_SERVER') ?: 'admin-mysql_db',
@@ -109,7 +116,7 @@ $config = [
         'use_debug_toolbar' => false,
         'cookie_key' => $prev['cookie_key'] ?? $randHex(32),
         'cookie_iv' => $prev['cookie_iv'] ?? $randHex(16),
-        'new_cookie_key' => $prev['new_cookie_key'] ?? ('def00000' . $randHex(64)),
+        'new_cookie_key' => $newCookieKey,
     ],
 ];
 
